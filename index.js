@@ -190,6 +190,14 @@ const requireTeacherProfile = requireRole('teacher', { allowIncompleteTeacherPro
 
 app.use('/api/auth', authRequestLimiter);
 
+app.get('/', (_req, res) => {
+  res.json({
+    service: 'Class Mitra API',
+    message: 'Backend is running. Use the /api endpoints for application data.',
+    health: '/api/health',
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   const connected = mongoose.connection.readyState === 1;
   res.status(connected ? 200 : 503).json({
