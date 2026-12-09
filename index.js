@@ -191,7 +191,11 @@ const requireTeacherProfile = requireRole('teacher', { allowIncompleteTeacherPro
 app.use('/api/auth', authRequestLimiter);
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' });
+  const connected = mongoose.connection.readyState === 1;
+  res.status(connected ? 200 : 503).json({
+    ok: connected,
+    database: connected ? 'connected' : 'disconnected',
+  });
 });
 
 app.get('/api/auth/teacher/profile', requireTeacherProfile, async (req, res) => {
@@ -580,10 +584,10 @@ async function start() {
       throw new Error('Production ALLOWED_ORIGINS must contain only exact HTTPS origins.');
     }
   }
-  await mongoose.connect(process.env.MONGODB_URI);
   const port = Number(process.env.PORT || 4000);
-  const host = process.env.API_HOST || (isProduction ? '127.0.0.1' : '0.0.0.0');
+  const host = process.env.API_HOST || '0.0.0.0';
   app.listen(port, host, () => console.log(`Class Mitra API listening on ${host}:${port}`));
+  await mongoose.connect(process.env.MONGODB_URI);
 }
 
 start().catch((error) => {

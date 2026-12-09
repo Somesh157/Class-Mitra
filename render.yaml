@@ -4,7 +4,7 @@ services:
     runtime: node
     region: singapore
     plan: free
-    buildCommand: npm ci
+    buildCommand: npm ci --workspaces=false
     startCommand: npm run server
     healthCheckPath: /api/health
     initialDeployHook: npm run seed:admin && npm run seed:teacher
